@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arbre décisionnel EI vs SEL</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(135deg, #f0f4ff, #dfe9f3);
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: #fff;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      max-width: 650px;
+      width: 90%;
+      text-align: center;
+      animation: fadeIn 0.6s ease-in-out;
+    }
+    h2 {
+      margin-bottom: 20px;
+      font-size: 24px;
+      color: #2c3e50;
+    }
+    #question {
+      font-size: 20px;
+      margin: 20px 0;
+      font-weight: 500;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 12px 22px;
+      margin: 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.3s ease;
+    }
+    .btn:hover {
+      background: #0056b3;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    #result {
+      font-weight: bold;
+      font-size: 22px;
+      margin-top: 25px;
+      color: #27ae60;
+      animation: fadeIn 0.5s ease-in-out;
+      text-align: left;
+    }
+    .icon {
+      font-size: 22px;
+    }
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(10px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>🌿 Arbre décisionnel : EI ou SEL ?</h2>
+    <div id="question"></div>
+    <div id="buttons"></div>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    // Résumés finaux
+    const results = {
+      "EI": "✅ Vous devriez opter pour **l’Entreprise Individuelle (EI)**.\n\n👉 Ce statut est adapté si vous exercez seul, souhaitez une gestion simple avec peu de coûts, et si la protection apportée par l’EI (séparation du patrimoine perso/pro depuis 2022) vous suffit. Idéal pour une activité centrée sur votre personne, sans projet important de transmission.",
+      "SEL": "✅ Vous devriez opter pour une **Société d’Exercice Libéral (SEL)**.\n\n👉 Ce statut est adapté si vous exercez avec des associés ou envisagez de vous associer, souhaitez optimiser votre fiscalité à l’IS, protéger davantage votre patrimoine et préparer la transmission de votre activité (cession de parts sociales, développement futur)."
+    };
+
+    // Questions de l'arbre
+    const questions = [
+      {
+        text: "👥 Souhaitez-vous exercer seul ou avec des associés ?",
+        answers: [
+          { text: "👨‍👩‍👦 Avec associés", next: "SEL" },
+          { text: "🙋‍♂️ Seul", next: 1 }
+        ]
+      },
+      {
+        text: "⚖️ Privilégiez-vous la simplicité de gestion et de faibles coûts ?",
+        answers: [
+          { text: "✅ Oui", next: "EI" },
+          { text: "❌ Non", next: 2 }
+        ]
+      },
+      {
+        text: "💰 Souhaitez-vous optimiser fiscalement via l’IS (rémunération + dividendes) ?",
+        answers: [
+          { text: "🔙 Non, rester à l’IR", next: "EI" },
+          { text: "👉 Oui", next: 3 }
+        ]
+      },
+      {
+        text: "🛡️ La protection du patrimoine de l’EI vous suffit-elle ?",
+        answers: [
+          { text: "✅ Oui", next: "EI" },
+          { text: "❌ Non", next: 4 }
+        ]
+      },
+      {
+        text: "🚀 Envisagez-vous un développement important (emprunts, salariés, futurs associés) ?",
+        answers: [
+          { text: "🙅‍♂️ Non", next: "EI" },
+          { text: "💡 Oui", next: 5 }
+        ]
+      },
+      {
+        text: "📜 Souhaitez-vous transmettre ou céder votre activité à terme ?",
+        answers: [
+          { text: "🙅‍♀️ Non", next: "EI" },
+          { text: "📈 Oui", next: "SEL" }
+        ]
+      }
+    ];
+
+    function showQuestion(index) {
+      const q = questions[index];
+      document.getElementById("question").innerText = q.text;
+      const buttonsDiv = document.getElementById("buttons");
+      buttonsDiv.innerHTML = "";
+      document.getElementById("result").innerText = "";
+      q.answers.forEach(answer => {
+        const btn = document.createElement("button");
+        btn.className = "btn";
+        btn.innerHTML = `<span class="icon">${answer.text.split(" ")[0]}</span> ${answer.text.slice(answer.text.indexOf(" ")+1)}`;
+        btn.onclick = () => {
+          if (typeof answer.next === "string") {
+            document.getElementById("question").innerText = "";
+            document.getElementById("buttons").innerHTML = "";
+            document.getElementById("result").innerText = results[answer.next];
+          } else {
+            showQuestion(answer.next);
+          }
+        };
+        buttonsDiv.appendChild(btn);
+      });
+    }
+
+    showQuestion(0);
+  </script>
+
+</body>
+</html>
